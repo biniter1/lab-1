@@ -882,8 +882,23 @@ Because that’s a **system-wide config** shared by other tools (e.g., OpenStack
 This step ensures necessary directories exist and are safely owned before Kolla-Ansible deployment begins. These folders are used by Kolla for **logs**, **custom configs**, and **container runtime state**.
 
 ```bash
-c
+source ~/kolla-venv/bin/activate
+
+# These are safe to pre-create
+sudo rm -rf  /etc/kolla/config
+sudo mkdir -p /etc/kolla/config
+
+# Optional: only if you plan to inject config templates (e.g., config.json)
+sudo mkdir -p /etc/kolla/config_files
+
+# Set ownership for deployer
+sudo chown -R "$USER":"$USER" /etc/kolla
+sudo chown -R "$USER":"$USER" /etc/kolla/config /etc/kolla/config_files
+
+# Verify permissions
+ls -ld  /etc/kolla /etc/kolla/config /etc/kolla/config_files
 ```
+
 
 ### ✅ Summary
 | `/etc/kolla/config` | Your override configs (e.g., nova.conf) | ✅ Yes |
@@ -1323,7 +1338,7 @@ sudo chmod +x retag_images.sh
    getent group kolla
    ```
 
-## Deploy Openstach use Kolla-ansible
+## Deploy Openstack use Kolla-ansible
 
 ### Step 1. Re-configure `/etc/kolla/globals.yml` to Use Local Images
 
